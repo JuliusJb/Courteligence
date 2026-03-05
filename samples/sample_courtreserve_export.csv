@@ -1,0 +1,5 @@
+First Name,Last Name,Email Address,Mobile,Member Status,Skill,Program Type,Program Name,Start Time,End Time,Court,Capacity,Enrolled,Waitlist,Charge,Status,Prime Time
+Alex,Nguyen,alex.nguyen@example.com,555-1001,member,3.7,league,Tuesday Ladder,2024-03-10 18:00,2024-03-10 20:00,1,4,4,0,125,completed,true
+Priya,Patel,priya.patel@example.com,555-1002,non_member,2.9,open play,Open Court Session,2024-03-10 11:00,2024-03-10 13:00,2,4,3,1,0,completed,false
+Marcus,Lee,marcus.lee@example.com,555-1003,member,4.1,private lesson,High Performance Session,2024-03-10 16:00,2024-03-10 17:00,3,1,1,0,160,completed,true
+Nina,Ross,nina.ross@example.com,555-1004,dropin,3.2,clinic,Weekend Clinic,2024-03-11 09:00,2024-03-11 11:00,4,8,7,2,55,completed,false

@@ -1,0 +1,13 @@
+player_email,booking_type,program_name,start_at,end_at,court_number,capacity,enrolled,waitlist,price,status,is_prime_time
+john@example.com,open_play,Open Court,2024-03-02 10:00,2024-03-02 12:00,1,4,4,0,0,completed,false
+jane@example.com,league,Spring League,2024-03-02 19:00,2024-03-02 21:00,2,4,4,0,120,completed,true
+mike@example.com,lesson,Beginner Lesson,2024-03-02 14:00,2024-03-02 15:00,3,6,5,0,85,completed,false
+sarah@example.com,open_play,Open Court,2024-03-02 18:00,2024-03-02 20:00,1,4,3,1,0,completed,true
+robert@example.com,private_lesson,Private Coaching,2024-03-02 16:00,2024-03-02 17:00,4,2,1,0,150,completed,true
+emily@example.com,clinic,Round-robin Clinic,2024-03-02 11:00,2024-03-02 13:00,2,8,6,2,45,completed,false
+david@example.com,league,Spring League,2024-03-02 19:00,2024-03-02 21:00,1,4,4,0,120,completed,true
+lisa@example.com,tournament,Monthly Tournament,2024-03-02 09:00,2024-03-02 17:00,3,32,24,8,250,sold_out,false
+james@example.com,open_play,Open Court,2024-03-02 20:00,2024-03-02 22:00,4,4,4,0,0,completed,true
+patricia@example.com,court_rental,Court Rental,2024-03-02 15:00,2024-03-02 17:00,2,1,1,0,200,completed,false
+john@example.com,league,Spring League,2024-03-03 19:00,2024-03-03 21:00,1,4,4,0,120,completed,true
+jane@example.com,lesson,Intermediate Lesson,2024-03-03 15:00,2024-03-03 16:00,3,6,5,1,100,completed,false

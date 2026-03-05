@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx prisma migrate dev)",
+      "Bash(npx prisma migrate deploy)",
+      "Bash(npx prisma generate)",
+      "Bash(find /Users/juliusjb/Courteligence/app/clubs/[id]/ -type f -name \"*.tsx\")",
+      "Bash(find /Users/juliusjb/Courteligence/app/api/clubs/[id] -name \"route.ts\")",
+      "Bash(head -40 /Users/juliusjb/Courteligence/app/api/clubs/[id]/metrics/dashboard/route.ts)",
+      "Bash(ls -la /Users/juliusjb/Courteligence/app/clubs/[id]/)",
+      "Bash(head -50 /Users/juliusjb/Courteligence/app/clubs/[id]/dashboard/DashboardClient.tsx)",
+      "Bash(ls -la /Users/juliusjb/Courteligence/app/api/clubs/[id]/intelligence/)",
+      "Bash(ls /Users/juliusjb/Courteligence/app/clubs/[id]/programs/)",
+      "Bash(grep -r \"slideInRight\\\\|slideUp\\\\|fadeIn\" /Users/juliusjb/Courteligence/tailwind.config*)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(ls /Users/juliusjb/Courteligence/app/api/clubs/[id]/import*)",
+      "Bash(ls /Users/juliusjb/Courteligence/app/clubs/[id]/imports/)",
+      "Bash(npx prisma migrate dev --name init)"
+    ]
+  }
+}

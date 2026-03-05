@@ -1,0 +1,826 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  admin
+  club_manager
+  analyst
+}
+
+enum SportType {
+  pickleball
+  padel
+}
+
+enum MemberStatus {
+  member
+  non_member
+  dropin
+}
+
+enum BookingType {
+  open_play
+  league
+  lesson
+  clinic
+  private_lesson
+  tournament
+  court_rental
+  membership
+}
+
+enum BookingStatus {
+  open
+  sold_out
+  waitlist
+  completed
+  cancelled
+}
+
+enum EventStatus {
+  scheduled
+  completed
+  cancelled
+}
+
+enum AttendanceStatus {
+  present
+  absent
+  late
+  left_early
+}
+
+enum AttendanceSource {
+  booked
+  walk_in
+}
+
+enum ImportType {
+  players
+  bookings
+  mixed
+}
+
+enum ImportStatus {
+  pending
+  processing
+  completed
+  failed
+}
+
+enum ImportMode {
+  manual
+  api
+  email
+}
+
+enum MappingEntity {
+  players
+  bookings
+  mixed
+}
+
+enum SnapshotType {
+  weekly
+  monthly
+}
+
+enum SnapshotSource {
+  manual
+  api
+  email
+}
+
+enum GoalStatus {
+  on_track
+  at_risk
+  off_track
+}
+
+enum LifecycleStage {
+  new
+  active
+  at_risk
+  churned
+  high_value
+  price_sensitive
+}
+
+enum BenchmarkScope {
+  portfolio
+  industry
+}
+
+enum InsightViewType {
+  health
+  programming
+  pricing
+  retention
+}
+
+enum InsightSeverity {
+  low
+  medium
+  high
+  critical
+}
+
+enum RecommendationTargetLevel {
+  player
+  club
+}
+
+enum RecommendationStatus {
+  suggested
+  accepted
+  rejected
+  draft_created
+}
+
+enum ProgramCatalogSource {
+  manual
+  ai
+}
+
+enum ProgramCatalogStatus {
+  draft
+  approved
+  active
+  archived
+}
+
+enum ReportFrequency {
+  weekly
+  monthly
+}
+
+enum ScheduleStatus {
+  active
+  paused
+  disabled
+}
+
+enum ReportFormat {
+  pdf
+  csv
+  json
+}
+
+enum ReportRunStatus {
+  queued
+  running
+  completed
+  failed
+}
+
+enum ModelRefreshTrigger {
+  new_data
+  manual
+}
+
+enum ModelRefreshStatus {
+  queued
+  running
+  completed
+  failed
+}
+
+enum CoachAlertStatus {
+  open
+  acknowledged
+  dismissed
+}
+
+enum CoachTaskStatus {
+  open
+  completed
+}
+
+enum ActionResultStatus {
+  applied
+  undone
+  failed
+}
+
+enum SubscriptionStatus {
+  trial
+  active
+  expired
+  cancelled
+}
+
+enum SubscriptionTier {
+  starter
+  professional
+  enterprise
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(admin)
+  supabaseId   String?  @unique
+  clubId       String?  @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Portfolio {
+  id              String   @id @default(cuid())
+  consultantOrgId String
+  name            String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  clubs           Club[]
+
+  @@index([consultantOrgId])
+}
+
+model Club {
+  id                       String                           @id @default(cuid())
+  portfolioId              String?
+  portfolio                Portfolio?                       @relation(fields: [portfolioId], references: [id], onDelete: SetNull)
+  name                     String
+  sportType                SportType                        @default(pickleball)
+  city                     String
+  country                  String
+  timezone                 String
+  totalCourts              Int
+  latitude                 Float?
+  longitude                Float?
+  primeHoursDefinitionJson String?
+  primeHourDefinition      String?
+  pricingPrime             Float?
+  pricingOffPeak           Float?
+  benchmarkOptIn           Boolean                          @default(false)
+  active                   Boolean                          @default(true)
+  deletedAt                DateTime?
+  trialStartedAt           DateTime?
+  trialEndsAt              DateTime?
+  subscriptionStatus       SubscriptionStatus               @default(trial)
+  subscriptionTier         SubscriptionTier                 @default(starter)
+  createdAt                DateTime                         @default(now())
+  updatedAt                DateTime                         @updatedAt
+  players                  Player[]
+  bookings                 Booking[]
+  events                   Event[]
+  attendances              Attendance[]
+  dataSnapshots            DataSnapshot[]
+  importJobs               ImportJob[]
+  columnMappings           ColumnMapping[]
+  playerSegmentTags        PlayerSegmentTag[]
+  geoIntelNearbyClubs      GeoIntelNearbyClub[]
+  competitiveDensity       CompetitiveProgramDensityIndex[]
+  programPerformances      ProgramPerformance[]
+  goals                    ClubGoal[]
+  lifecycleProfiles        PlayerLifecycleProfile[]
+  benchmarkAggregates      BenchmarkAggregate[]
+  aiInsights               AIInsight[]
+  aiAnomalies              AIAnomaly[]
+  programRecommendations   ProgramRecommendation[]
+  programCatalog           ProgramCatalog[]
+  reportTemplates          ReportTemplate[]
+  scheduledReports         ScheduledReport[]
+  reportRuns               ReportRun[]
+  modelRefreshJobs         ModelRefreshJob[]
+  coachAlerts              CoachAlert[]
+  coachTasks               CoachTask[]
+  actionExecutionLogs      ActionExecutionLog[]
+  onboardingProgress       OnboardingProgress[]
+  interactionEvents        InteractionEvent[]
+
+  @@index([portfolioId])
+  @@index([sportType])
+}
+
+model Player {
+  id                String                   @id @default(cuid())
+  clubId            String
+  club              Club                     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  firstName         String
+  lastName          String
+  email             String?
+  phone             String?
+  skillRating       Float?
+  memberStatus      MemberStatus             @default(non_member)
+  createdAt         DateTime                 @default(now())
+  sourceSystem      String?
+  sourcePlayerId    String?
+  bookings          Booking[]
+  attendances       Attendance[]
+  segmentTags       PlayerSegmentTag[]
+  lifecycleProfiles PlayerLifecycleProfile[]
+
+  @@unique([clubId, email])
+  @@index([clubId, createdAt])
+}
+
+model Event {
+  id          String       @id @default(cuid())
+  clubId      String
+  club        Club         @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  name        String
+  bookingType BookingType
+  startAt     DateTime
+  endAt       DateTime
+  courtNumber String?
+  capacity    Int?
+  status      EventStatus  @default(scheduled)
+  isPrimeTime Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  bookings    Booking[]
+  attendances Attendance[]
+
+  @@index([clubId, startAt])
+}
+
+model Attendance {
+  id          String           @id @default(cuid())
+  clubId      String
+  club        Club             @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  eventId     String
+  event       Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  playerId    String
+  player      Player           @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  status      AttendanceStatus @default(present)
+  source      AttendanceSource @default(booked)
+  checkedInAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([eventId, playerId])
+  @@index([clubId, eventId])
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  clubId          String
+  club            Club          @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  snapshotId      String?
+  snapshot        DataSnapshot? @relation(fields: [snapshotId], references: [id], onDelete: SetNull)
+  playerId        String?
+  player          Player?       @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  eventId         String?
+  event           Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  bookingType     BookingType
+  programName     String?
+  startAt         DateTime
+  endAt           DateTime
+  courtNumber     String?
+  price           Float         @default(0)
+  capacity        Int?
+  enrolled        Int?
+  waitlist        Int?
+  status          BookingStatus @default(open)
+  isPrimeTime     Boolean       @default(false)
+  revenueEstimate Float         @default(0)
+  createdAt       DateTime      @default(now())
+  sourceSystem    String?
+  sourceRowId     String?
+
+  @@unique([clubId, sourceRowId])
+  @@index([clubId, startAt])
+  @@index([clubId, bookingType])
+  @@index([playerId])
+  @@index([eventId])
+}
+
+model DataSnapshot {
+  id                  String                  @id @default(cuid())
+  clubId              String
+  club                Club                    @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  snapshotType        SnapshotType            @default(weekly)
+  periodStart         DateTime
+  periodEnd           DateTime
+  source              SnapshotSource          @default(manual)
+  ingestJobId         String?
+  ingestJob           ImportJob?              @relation(fields: [ingestJobId], references: [id], onDelete: SetNull)
+  createdAt           DateTime                @default(now())
+  bookings            Booking[]
+  programPerformances ProgramPerformance[]
+  aiInsights          AIInsight[]
+  aiAnomalies         AIAnomaly[]
+  recommendations     ProgramRecommendation[]
+
+  @@index([clubId, periodStart, periodEnd])
+  @@index([snapshotType, periodStart])
+  @@index([ingestJobId])
+}
+
+model ProgramPerformance {
+  id                  String       @id @default(cuid())
+  clubId              String
+  club                Club         @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  snapshotId          String
+  snapshot            DataSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  programName         String
+  programType         String
+  dayTime             String
+  capacity            Int
+  enrolled            Int
+  status              String
+  price               Float
+  isPrimeTime         Boolean
+  repeatRate          Float
+  totalBookings       Int
+  memberPercentage    Float
+  primePercentage     Float
+  fillRate            Float
+  revenueContribution Float
+  capacityEfficiency  Float
+  enrollmentVelocity  Float
+  createdAt           DateTime     @default(now())
+
+  @@index([clubId, programType])
+  @@index([snapshotId])
+}
+
+model ImportJob {
+  id              String         @id @default(cuid())
+  clubId          String
+  club            Club           @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  sourceSystem    String
+  type            ImportType
+  status          ImportStatus   @default(pending)
+  mode            ImportMode     @default(manual)
+  validationScore Float?
+  errorCount      Int            @default(0)
+  warningCount    Int            @default(0)
+  processedAt     DateTime?
+  idempotencyKey  String?
+  fileName        String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  rawRows         RawRow[]
+  snapshots       DataSnapshot[]
+
+  @@unique([clubId, idempotencyKey])
+  @@index([clubId, createdAt])
+}
+
+model RawRow {
+  id          String    @id @default(cuid())
+  importJobId String
+  importJob   ImportJob @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+  rowJson     Json
+  createdAt   DateTime  @default(now())
+
+  @@index([importJobId])
+}
+
+model ColumnMapping {
+  id           String        @id @default(cuid())
+  clubId       String
+  club         Club          @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  sourceSystem String
+  entity       MappingEntity
+  mappingJson  Json
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([clubId, sourceSystem, entity])
+}
+
+model PlayerSegmentTag {
+  id        String   @id @default(cuid())
+  clubId    String
+  club      Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  playerId  String
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  tag       String
+  createdAt DateTime @default(now())
+
+  @@unique([playerId, tag])
+  @@index([clubId, tag])
+}
+
+model PlayerLifecycleProfile {
+  id               String         @id @default(cuid())
+  clubId           String
+  club             Club           @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  playerId         String?
+  player           Player?        @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  anonymousId      String?
+  lifecycleStage   LifecycleStage
+  retentionScore   Float
+  estimatedLtv     Float
+  wtpScore         Float
+  lastTransitionAt DateTime
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([clubId, playerId])
+  @@unique([clubId, anonymousId])
+  @@index([clubId, lifecycleStage])
+}
+
+model ClubGoal {
+  id                String     @id @default(cuid())
+  clubId            String
+  club              Club       @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  metricKey         String
+  baselineValue     Float
+  targetValue       Float
+  deadline          DateTime
+  description       String?
+  status            GoalStatus @default(on_track)
+  lastComputedValue Float?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@index([clubId, metricKey])
+  @@index([clubId, status])
+}
+
+model BenchmarkAggregate {
+  id              String         @id @default(cuid())
+  clubId          String?
+  club            Club?          @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  scope           BenchmarkScope
+  sportType       SportType
+  metricKey       String
+  periodStart     DateTime
+  periodEnd       DateTime
+  sampleSize      Int
+  aggregateValue  Float
+  percentilesJson Json?
+  createdAt       DateTime       @default(now())
+
+  @@index([scope, sportType, metricKey, periodStart, periodEnd])
+  @@index([clubId])
+}
+
+model AIInsight {
+  id              String          @id @default(cuid())
+  clubId          String
+  club            Club            @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  snapshotId      String?
+  snapshot        DataSnapshot?   @relation(fields: [snapshotId], references: [id], onDelete: SetNull)
+  viewType        InsightViewType
+  severity        InsightSeverity
+  title           String
+  summary         String
+  recommendation  String
+  confidence      Float
+  estimatedImpact Float?
+  createdAt       DateTime        @default(now())
+
+  @@index([clubId, viewType, createdAt])
+}
+
+model AIAnomaly {
+  id                 String          @id @default(cuid())
+  clubId             String
+  club               Club            @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  snapshotId         String?
+  snapshot           DataSnapshot?   @relation(fields: [snapshotId], references: [id], onDelete: SetNull)
+  metricKey          String
+  observedValue      Float
+  expectedRange      String
+  severity           InsightSeverity
+  probableCausesJson Json?
+  detectedAt         DateTime        @default(now())
+
+  @@index([clubId, metricKey, detectedAt])
+}
+
+model ProgramRecommendation {
+  id                     String                    @id @default(cuid())
+  clubId                 String
+  club                   Club                      @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  snapshotId             String?
+  snapshot               DataSnapshot?             @relation(fields: [snapshotId], references: [id], onDelete: SetNull)
+  targetLevel            RecommendationTargetLevel
+  targetId               String?
+  suggestedProgramJson   Json
+  enrollmentLikelihood   Float
+  projectedRevenueImpact Float
+  outreachMessage        String?
+  status                 RecommendationStatus      @default(suggested)
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+  generatedPrograms      ProgramCatalog[]
+
+  @@index([clubId, status, createdAt])
+}
+
+model ProgramCatalog {
+  id                     String                 @id @default(cuid())
+  clubId                 String
+  club                   Club                   @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  sourceRecommendationId String?
+  sourceRecommendation   ProgramRecommendation? @relation(fields: [sourceRecommendationId], references: [id], onDelete: SetNull)
+  name                   String
+  type                   String
+  schedule               String
+  pricing                Float
+  capacity               Int
+  targetSegment          String?
+  rationale              String
+  source                 ProgramCatalogSource   @default(manual)
+  status                 ProgramCatalogStatus   @default(draft)
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
+
+  @@index([clubId, status])
+  @@index([sourceRecommendationId])
+}
+
+model ReportTemplate {
+  id               String            @id @default(cuid())
+  clubId           String
+  club             Club              @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  name             String
+  configJson       Json
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  scheduledReports ScheduledReport[]
+  reportRuns       ReportRun[]
+
+  @@index([clubId, createdAt])
+}
+
+model ScheduledReport {
+  id             String          @id @default(cuid())
+  clubId         String
+  club           Club            @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  templateId     String
+  template       ReportTemplate  @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  recipientsJson Json
+  frequency      ReportFrequency
+  nextRunAt      DateTime
+  lastRunAt      DateTime?
+  status         ScheduleStatus  @default(active)
+  format         ReportFormat    @default(pdf)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  reportRuns     ReportRun[]
+
+  @@index([clubId, nextRunAt])
+  @@index([templateId])
+}
+
+model ReportRun {
+  id                String           @id @default(cuid())
+  clubId            String
+  club              Club             @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  templateId        String?
+  template          ReportTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  scheduledReportId String?
+  scheduledReport   ScheduledReport? @relation(fields: [scheduledReportId], references: [id], onDelete: SetNull)
+  status            ReportRunStatus  @default(queued)
+  format            ReportFormat     @default(pdf)
+  deliveredToJson   Json?
+  startedAt         DateTime?
+  finishedAt        DateTime?
+  summary           String?
+  artifactUrl       String?
+  createdAt         DateTime         @default(now())
+
+  @@index([clubId, createdAt])
+  @@index([scheduledReportId])
+}
+
+model ModelRefreshJob {
+  id         String              @id @default(cuid())
+  clubId     String
+  club       Club                @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  trigger    ModelRefreshTrigger
+  status     ModelRefreshStatus  @default(queued)
+  startedAt  DateTime?
+  finishedAt DateTime?
+  summary    String?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@index([clubId, createdAt])
+  @@index([clubId, status])
+}
+
+model CoachAlert {
+  id                String           @id @default(cuid())
+  clubId            String
+  club              Club             @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  sourceType        String
+  severity          InsightSeverity
+  title             String
+  summary           String
+  actionType        String
+  actionPayloadJson Json
+  relatedEntityType String?
+  relatedEntityId   String?
+  status            CoachAlertStatus @default(open)
+  dismissedReason   String?
+  createdAt         DateTime         @default(now())
+  acknowledgedAt    DateTime?
+  updatedAt         DateTime         @updatedAt
+
+  @@index([clubId, status, createdAt])
+  @@index([clubId, actionType, relatedEntityId])
+}
+
+model CoachTask {
+  id                String          @id @default(cuid())
+  clubId            String
+  club              Club            @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  ownerUserId       String?
+  title             String
+  dueAt             DateTime?
+  status            CoachTaskStatus @default(open)
+  relatedEntityType String?
+  relatedEntityId   String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([clubId, status, dueAt])
+}
+
+model ActionExecutionLog {
+  id                     String             @id @default(cuid())
+  clubId                 String
+  club                   Club               @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  actorUserId            String?
+  actionType             String
+  sourceRecommendationId String?
+  payloadJson            Json
+  resultStatus           ActionResultStatus
+  resultSummary          String?
+  undoToken              String?
+  undoExpiresAt          DateTime?
+  undoPayloadJson        Json?
+  appliedEntityType      String?
+  appliedEntityId        String?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  undoneAt               DateTime?
+
+  @@index([clubId, createdAt])
+  @@index([clubId, actionType, createdAt])
+}
+
+model OnboardingProgress {
+  id            String    @id @default(cuid())
+  clubId        String
+  club          Club      @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  userId        String
+  role          String
+  checklistJson Json
+  sessionCount  Int       @default(0)
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([clubId, userId, role])
+  @@index([clubId, role])
+}
+
+model InteractionEvent {
+  id           String   @id @default(cuid())
+  clubId       String
+  club         Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  userId       String?
+  sessionId    String?
+  eventName    String
+  metadataJson Json?
+  occurredAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  @@index([clubId, eventName, occurredAt])
+}
+
+model GeoIntelNearbyClub {
+  id           String   @id @default(cuid())
+  clubId       String
+  club         Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  externalName String
+  city         String?
+  country      String?
+  latitude     Float?
+  longitude    Float?
+  distanceKm   Float?
+  note         String?
+  createdAt    DateTime @default(now())
+}
+
+model CompetitiveProgramDensityIndex {
+  id           String   @id @default(cuid())
+  clubId       String
+  club         Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  programName  String
+  periodStart  DateTime
+  periodEnd    DateTime
+  densityScore Float
+  note         String?
+  createdAt    DateTime @default(now())
+
+  @@index([clubId, programName])
+}
